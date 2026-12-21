@@ -1,0 +1,13 @@
+[Unit]
+Description=DX Field Station CAT-brug
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+ExecStart=/usr/bin/python3 /home/pi/dxfs/dxfs-cat-brug.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
