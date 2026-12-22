@@ -1,10 +1,13 @@
 // Service worker van DX Field Station: bewaart de app op het toestel, zodat hij ook zonder internet start.
-// De bouwstap vult 2.0.0-beta.15.1-424fdbda in. Een nieuwe versie wacht tot de gebruiker op "Nu bijwerken" tikt.
-const CACHE = 'dxfs-2.0.0-beta.15.1-424fdbda';
+// De bouwstap vult 2.0.0-beta.16-3d6bdb7e in. Een nieuwe versie wacht tot de gebruiker op "Nu bijwerken" tikt.
+const CACHE = 'dxfs-2.0.0-beta.16-3d6bdb7e';
 const FONTS = 'dxfs-fonts';
 const REFS = 'dxfs-refs';
 const SPEECH = 'dxfs-speech';
 const VOSK = 'dxfs-vosk';
+const TILES = 'dxfs-tiles';
+const TILES_MAX = 300; // bekeken kaarttegels: de oudst gebruikte vallen eruit (LRU)
+const TILE_HOSTS = /^(tile\.openstreetmap\.org|[a-c]\.tile\.opentopomap\.org|server\.arcgisonline\.com)$/;
 // Let op: Cloudflare stuurt /index.html door naar /, dus de pagina wordt als './' bewaard.
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
@@ -29,7 +32,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('dxfs-') && k !== CACHE && k !== FONTS && k !== REFS && k !== SPEECH && k !== VOSK) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('dxfs-') && k !== CACHE && k !== FONTS && k !== REFS && k !== SPEECH && k !== VOSK && k !== TILES) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -95,6 +98,36 @@ self.addEventListener('fetch', (e) => {
       const net = fetch(req).then((r) => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
       return hit || net;
     })());
+  }
+  // Kaarttegels die je bekeken hebt: beperkt bewaren (TILES_MAX), zodat de kaart ook zonder bereik iets toont
+  if (TILE_HOSTS.test(url.hostname) && (url.hostname !== 'server.arcgisonline.com' || url.pathname.includes('/tile/'))) {
+    e.respondWith((async () => {
+      const c = await caches.open(TILES);
+      const hit = await c.match(req.url);
+      if (hit) {
+        // LRU: opnieuw achteraan zetten (de volgorde van keys() is de volgorde van plaatsen)
+        e.waitUntil((async () => { try { await c.delete(req.url); await c.put(req.url, hit.clone()); } catch (_) { /* niet erg */ } })());
+        return hit;
+      }
+      try {
+        // met CORS ophalen: een ondoorzichtig antwoord telt in sommige browsers als enorm groot in de opslag
+        const r = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
+        if (r.ok) {
+          const kopie = r.clone();
+          e.waitUntil((async () => {
+            try {
+              await c.put(req.url, kopie);
+              const keys = await c.keys();
+              for (let i = 0; i < keys.length - TILES_MAX; i++) await c.delete(keys[i]);
+            } catch (_) { /* opslag vol: de kaart werkt gewoon online door */ }
+          })());
+        }
+        return r;
+      } catch (_) {
+        try { return await fetch(req); } catch (__) { return new Response('', { status: 504, statusText: 'offline' }); }
+      }
+    })());
+    return;
   }
   // Al het andere (spots, online oefenen) gaat gewoon via internet.
 });
