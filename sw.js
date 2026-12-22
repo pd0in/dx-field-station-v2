@@ -1,6 +1,6 @@
 // Service worker van DX Field Station: bewaart de app op het toestel, zodat hij ook zonder internet start.
-// De bouwstap vult 2.0.0-beta.14-40e8b54d in. Een nieuwe versie wacht tot de gebruiker op "Nu bijwerken" tikt.
-const CACHE = 'dxfs-2.0.0-beta.14-40e8b54d';
+// De bouwstap vult 2.0.0-beta.15-32d75946 in. Een nieuwe versie wacht tot de gebruiker op "Nu bijwerken" tikt.
+const CACHE = 'dxfs-2.0.0-beta.15-32d75946';
 const FONTS = 'dxfs-fonts';
 const REFS = 'dxfs-refs';
 const SPEECH = 'dxfs-speech';
