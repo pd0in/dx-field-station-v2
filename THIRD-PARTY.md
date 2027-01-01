@@ -161,6 +161,7 @@ esbuild (MIT), fflate (MIT), tar (BlueOak-1.0.0).
 ## Gegevens
 
 - Referentielijsten (parken, toppen, kastelen) worden bij het bouwen opgehaald uit openbare lijsten van POTA, WWFF, SOTA/GMA en Ham2K; de rechten blijven bij de beheerders. De coördinaten van de Nederlandse WCA-kastelen komen uit OpenStreetMap (ODbL, © OpenStreetMap-bijdragers).
+- Parkgrenzen in Nederland (POTA, WWFF): uit OpenStreetMap (ODbL, © OpenStreetMap-bijdragers), BRT TOP10NL (© Kadaster, CC BY 4.0), werelderfgoed (© Rijksdienst voor het Cultureel Erfgoed, CC BY 4.0) en Natura 2000 en beschermde gebieden (RVO via PDOK, vrij te gebruiken), lichter gemaakt.
 - Kaarten: © OpenStreetMap-bijdragers, OpenTopoMap (CC-BY-SA, SRTM) en Esri World Imagery; de bronvermelding staat op de kaart.
 - De CW-decoder is eigen werk van Richard Middel (zie vendor/cw-decoder/README.md).
 
